@@ -18,6 +18,7 @@ export const SOURCES = {
   WRI: 'WRI dkk. — Volumetric Water Benefit Accounting 2.0 & WQBA (2025)',
   CORP: 'Rilis resmi Microsoft (2020) & Google (2021) tentang komitmen water positive',
   KAK: 'KAK Jasa Konsultan Individual Dit. KKSDA TA 2026',
+  DAS: 'KLHK — Batas DAS se-Indonesia, shapefile 16.958 DAS (edisi 2019; distribusi indonesia-geospasial.com)',
   BAP19: 'Bappenas — status krisis air bersih Jawa, Bali & Nusa Tenggara (Katadata, 26 Maret 2019)',
 };
 

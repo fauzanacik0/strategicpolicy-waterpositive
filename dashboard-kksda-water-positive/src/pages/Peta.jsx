@@ -8,7 +8,7 @@ export default function Peta() {
   return (
     <>
       <SectionHead pill="Analisis Spasial" icon="Map" title="Peta spasial konservasi SDA & Water Positive">
-        Peta interaktif tekanan neraca air, air tanah, dan lokasi praktik baik, dilengkapi peta rujukan resmi Kemenhut untuk lahan kritis dan prioritas RHL.
+        Peta interaktif batas DAS KLHK (16.958 DAS, DAS prioritas, wilayah kerja BPDAS, DAS lokasi praktik baik) serta lapisan tematik tekanan neraca air dan air tanah, dilengkapi peta rujukan Kemenhut untuk lahan kritis dan prioritas RHL.
       </SectionHead>
       <MapPanel />
       <Card title="Peta rujukan dari bahan Kemenhut (PEPDAS)" sub="Klik gambar untuk memperbesar">

@@ -77,7 +77,7 @@ export default function App() {
         <div className="in">
           <b style={{ color: '#fff' }}>Sumber data</b>
           <ol>{Object.values(SOURCES).map((s) => <li key={s}>{s}</li>)}</ol>
-          <p>Item berlabel "Draf konsultan" adalah usulan untuk dibahas dan belum menjadi sikap resmi Kementerian PPN/Bappenas. Peta dasar © OpenStreetMap contributors, © CARTO; batas provinsi: BAKOSURTANAL 1:250.000.</p>
+          <p>Item berlabel "Draf konsultan" adalah usulan untuk dibahas dan belum menjadi sikap resmi Kementerian PPN/Bappenas. Peta dasar © Esri dan © OpenStreetMap contributors; batas DAS: KLHK; batas provinsi: BAKOSURTANAL 1:250.000.</p>
         </div>
       </footer>
     </>

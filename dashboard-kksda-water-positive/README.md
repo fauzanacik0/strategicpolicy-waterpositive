@@ -45,6 +45,7 @@ Pengaturan build sudah ada di `vercel.json`.
 ```
 public/
   geo/provinsi.geojson      batas provinsi (BAKOSURTANAL 1:250.000) + atribut tematik
+  geo/das_*.geojson, bpdas.geojson   batas DAS KLHK (disederhanakan dari shapefile 16.958 DAS)
   maps/*.jpg                peta rujukan dari bahan Kemenhut (PEPDAS)
 src/
   data/data.js              SELURUH angka, teks, dan sumber; edit di sini untuk memperbarui dashboard
@@ -60,6 +61,21 @@ src/
 - Atribut tematik peta provinsi (`tekanan`, `defisit_pulau`, `rhl_karbon`) ada di `public/geo/provinsi.geojson`. Klasifikasi tekanan neraca air bersifat indikatif. Ganti dengan neraca air resmi per WS/DAS dari KemenPU begitu datanya tersedia.
 - Logo instansi tidak disertakan. Jika diperlukan, taruh berkas logo resmi di `public/` lalu ganti elemen `.brand-mark` di `src/App.jsx`.
 - Status progres disimpan di `localStorage` peramban masing-masing pengguna, jadi tidak tersinkron antarpengguna.
+
+## Memperbarui lapisan DAS dari shapefile
+
+Lapisan DAS dibuat dengan [mapshaper](https://github.com/mbloch/mapshaper). Jika ada shapefile DAS yang lebih baru:
+
+```bash
+npm i -g mapshaper
+mapshaper Batas_DAS_KLHK.shp -proj wgs84 -each 'nama = nama_das || "(tanpa nama)", ha = Math.round(luas_ha), bpdas = wil_kerja.replace("BPDAS ",""), prio = prioritas_ == 1' -filter-fields kd_das,nama,ha,bpdas,prio -o das_clean.json format=geojson
+mapshaper das_clean.json -filter 'ha >= 10000' -simplify 4% keep-shapes -o public/geo/das_utama.geojson precision=0.001
+mapshaper das_clean.json -filter 'prio' -simplify 8% keep-shapes -o public/geo/das_prioritas.geojson precision=0.001
+mapshaper das_clean.json -dissolve bpdas calc='n_das=count(), ha=sum(ha)' -simplify 3% keep-shapes -o public/geo/bpdas.geojson precision=0.001
+mapshaper das_clean.json -filter 'ha < 10000' -dissolve bpdas calc='n_das=count(), ha=sum(ha)' -simplify 3% keep-shapes -o public/geo/das_kecil.geojson precision=0.001
+```
+
+Peta dasar memakai Esri dan OpenStreetMap yang tidak memerlukan API key. CARTO tidak dipakai lagi karena kini mewajibkan API key.
 
 ## Catatan data yang perlu diverifikasi
 
