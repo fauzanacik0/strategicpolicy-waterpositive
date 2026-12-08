@@ -34,8 +34,8 @@ const BASEMAPS = [
 ];
 
 const LAYERS = [
-  { id: 'das', grup: 'DAS', judul: 'Batas DAS se-Indonesia', ket: '16.958 DAS; diwarnai menurut kelas luas', src: 'DAS', files: ['das_kecil', 'das_utama'] },
-  { id: 'prioritas', grup: 'DAS', judul: 'DAS prioritas', ket: '112 DAS berpenanda prioritas (±78,3 juta ha)', src: 'DAS', files: ['das_utama', 'das_prioritas'] },
+  { id: 'das', grup: 'DAS', judul: 'Batas DAS se-Indonesia', ket: '16.958 DAS; DAS prioritas ditandai merah', src: 'DAS', files: ['das_kecil', 'das_utama', 'das_prioritas', 'das_prioritas_titik'] },
+  { id: 'prioritas', grup: 'DAS', judul: 'DAS prioritas', ket: '108 DAS prioritas (±78,3 juta ha)', src: 'DAS', files: ['das_utama', 'das_prioritas', 'das_prioritas_titik'] },
   { id: 'bpdas', grup: 'DAS', judul: 'Wilayah kerja BPDAS', ket: '36 wilayah kerja Balai Pengelolaan DAS', src: 'DAS', files: ['bpdas'] },
   { id: 'praktik', grup: 'DAS', judul: 'DAS lokasi praktik baik', ket: 'Cidanau, Cimanuk, Serayu, Tuntang (Senjoyo), Bengawan Solo', src: ['DAS', 'BAP3', 'KHT'], files: ['bpdas', 'das_praktik'] },
   { id: 'airtanah', grup: 'Tematik', judul: 'Air tanah & penurunan muka tanah', ket: 'Laju amblesan kota & CAT rawan', src: ['BG', 'ESDM'], files: ['provinsi'] },
@@ -101,6 +101,7 @@ const dasTip = (p) => `<b>DAS ${p.nama}</b><br/>${nf(p.ha)} ha · BPDAS ${p.bpda
 
 export default function MapPanel() {
   const [layer, setLayer] = useState('das');
+  const [penanda, setPenanda] = useState(true);
   const active = LAYERS.find((l) => l.id === layer);
   const geo = useGeo(active.files);
   const loading = active.files.some((f) => !geo[f]);
@@ -137,13 +138,21 @@ export default function MapPanel() {
           </div>
         ))}
 
+        {(layer === 'das' || layer === 'prioritas') && (
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            <input type="checkbox" checked={penanda} onChange={(e) => setPenanda(e.target.checked)} />
+            Tampilkan penanda bulat DAS prioritas
+          </label>
+        )}
         <div className="legend">
           <b style={{ color: 'var(--navy)' }}>Legenda</b>
           {layer === 'das' && (<>
             {KELAS_LUAS.map((k) => <span key={k.label}><i style={{ background: k.col }} />{k.label}</span>)}
             <span><i style={{ background: '#cfd8dc' }} />DAS &lt; 10 ribu ha (digabung per BPDAS)</span>
+            <span><i style={{ background: '#e53935', border: '2px solid #7f0000' }} />DAS prioritas</span>
+            {penanda && <span><i className="c" style={{ background: '#ffeb3b', border: '2px solid #b71c1c' }} />Penanda DAS prioritas</span>}
           </>)}
-          {layer === 'prioritas' && (<><span><i style={{ background: '#c62828' }} />DAS prioritas</span><span><i style={{ background: '#fff', border: '1px solid #90a4ae' }} />DAS lainnya (≥ 10 ribu ha)</span></>)}
+          {layer === 'prioritas' && (<><span><i style={{ background: '#e53935', border: '2px solid #7f0000' }} />DAS prioritas</span>{penanda && <span><i className="c" style={{ background: '#ffeb3b', border: '2px solid #b71c1c' }} />Penanda DAS prioritas</span>}<span><i style={{ background: '#fff', border: '1px solid #90a4ae' }} />DAS lainnya (≥ 10 ribu ha)</span></>)}
           {layer === 'bpdas' && <span>Warna membedakan 36 wilayah kerja BPDAS; arahkan kursor untuk melihat nama & jumlah DAS.</span>}
           {layer === 'praktik' && (<>
             <span><i style={{ background: '#ffcc80', border: '2px solid #ef6c00' }} />DAS lokasi praktik baik</span>
@@ -155,7 +164,7 @@ export default function MapPanel() {
           {layer === 'airtanah' && (<><span><i className="c" style={{ background: '#1565c0' }} />Laju penurunan muka tanah (ukuran = laju maks.)</span><span><i className="c" style={{ background: '#fff', border: '2px dashed #c62828' }} />Cekungan air tanah rawan</span></>)}
         </div>
         <p className="src" style={{ marginTop: 0 }}>{[].concat(active.src).map((s) => SOURCES[s]).join(' · ')}</p>
-        {active.grup === 'DAS' && <p style={{ fontSize: 11.5, color: 'var(--muted)' }}>Geometri disederhanakan untuk tampilan web; untuk analisis gunakan shapefile asli. Atribut "prioritas" mengikuti data KLHK (edisi 2019).</p>}
+        {active.grup === 'DAS' && <p style={{ fontSize: 11.5, color: 'var(--muted)' }}>Geometri disederhanakan untuk tampilan web; untuk analisis gunakan shapefile asli. Atribut "prioritas" mengikuti data KLHK (edisi 2019); 4 serpihan poligon prioritas &lt; 1.000 ha tidak ditampilkan.</p>}
         {layer === 'neraca' && <p style={{ fontSize: 11.5, color: 'var(--muted)' }}>Klasifikasi indikatif berdasarkan uraian wilayah dalam paparan; bukan hasil neraca air resmi per provinsi.</p>}
         <p style={{ fontSize: 11.5, color: 'var(--muted)' }}>Ganti peta dasar melalui ikon lapisan di pojok kanan atas peta.</p>
       </aside>
@@ -185,14 +194,20 @@ export default function MapPanel() {
               onEachFeature={(f, l) => l.bindTooltip(dasTip(f.properties), { sticky: true })} />
           )}
 
+          {layer === 'das' && geo.das_prioritas && (
+            <GeoJSON key="das-prio-overlay" data={geo.das_prioritas} filter={(f) => f.properties.ha >= 1000}
+              style={{ weight: 1.6, color: '#7f0000', fillColor: '#e53935', fillOpacity: 0.78 }}
+              onEachFeature={(f, l) => l.bindTooltip(dasTip(f.properties), { sticky: true })} />
+          )}
+
           {layer === 'prioritas' && geo.das_utama && (
             <GeoJSON key="prio-base" data={geo.das_utama}
               style={{ weight: 0.4, color: '#90a4ae', fillColor: '#ffffff', fillOpacity: 0.35 }}
               onEachFeature={(f, l) => l.bindTooltip(dasTip(f.properties), { sticky: true })} />
           )}
           {layer === 'prioritas' && geo.das_prioritas && (
-            <GeoJSON key="prio" data={geo.das_prioritas}
-              style={{ weight: 0.8, color: '#7f0000', fillColor: '#c62828', fillOpacity: 0.6 }}
+            <GeoJSON key="prio" data={geo.das_prioritas} filter={(f) => f.properties.ha >= 1000}
+              style={{ weight: 1.6, color: '#7f0000', fillColor: '#e53935', fillOpacity: 0.7 }}
               onEachFeature={(f, l) => l.bindTooltip(dasTip(f.properties), { sticky: true })} />
           )}
 
@@ -215,6 +230,16 @@ export default function MapPanel() {
           )}
 
           <Pane name="titik" style={{ zIndex: 650 }}>
+            {(layer === 'das' || layer === 'prioritas') && penanda && geo.das_prioritas_titik && geo.das_prioritas_titik.features.map((f) => (
+              <CircleMarker key={`pt-${f.properties.kd_das}-${f.geometry.coordinates.join()}`}
+                center={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+                radius={f.properties.ha >= 1000000 ? 8 : f.properties.ha >= 250000 ? 6.5 : 5}
+                pathOptions={{ color: '#b71c1c', weight: 2, fillColor: '#ffeb3b', fillOpacity: 1 }}>
+                <LTooltip direction="top" offset={[0, -6]}>
+                  <b>DAS {f.properties.nama}</b> (prioritas)<br />{nf(f.properties.ha)} ha · BPDAS {f.properties.bpdas}
+                </LTooltip>
+              </CircleMarker>
+            ))}
             {layer === 'airtanah' && CAT_RAWAN.map((c) => (
               <CircleMarker key={c.nama} center={[c.lat, c.lng]} radius={16} pathOptions={{ color: '#c62828', weight: 2, dashArray: '4 4', fillOpacity: 0.05 }}>
                 <LTooltip>{c.nama} (rawan)</LTooltip>
